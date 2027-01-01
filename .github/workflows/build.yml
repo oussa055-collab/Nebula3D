@@ -1,0 +1,22 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o Nebula3D.zip -d app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle -p app assembleDebug
+      - run: cp app/build/outputs/apk/debug/*.apk Nebula3D.apk
+      - run: gh release create "v${{ github.run_number }}" Nebula3D.apk --title "Nebula3D ${{ github.run_number }}" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
